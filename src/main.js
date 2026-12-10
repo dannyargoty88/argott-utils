@@ -91,6 +91,9 @@ class App {
   navigateTo(viewName) {
     if (!this.mainContent) return;
 
+    // Mantener sincronizado el ítem activo del sidebar sin importar desde dónde se navegue
+    if (this.sidebar) this.sidebar.setActive(viewName);
+
     if (viewName === "dashboard") {
       renderDashboardView(this.mainContent);
     } else if (viewName === "git-diff") {

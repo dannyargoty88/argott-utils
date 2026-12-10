@@ -1,6 +1,8 @@
 /**
  * Estructura de Navegación Centralizada del Sidebar
  * Permite gestionar todos los enlaces, grupos desplegables e íconos dinámicamente desde JavaScript.
+ * Los grupos funcionan como acordeón: arrancan cerrados y solo queda abierto el de la vista activa
+ * (o el último que se abra manualmente).
  */
 const SIDEBAR_MENU_SCHEMA = [
   {
@@ -14,7 +16,6 @@ const SIDEBAR_MENU_SCHEMA = [
     type: "group",
     label: "Desarrollo",
     icon: "ph-code",
-    open: true,
     items: [
       { view: "git-diff", label: "Git Diff", icon: "ph-git-diff" },
       { view: "json-tools", label: "JSON Tools", icon: "ph-brackets-curly" },
@@ -31,7 +32,6 @@ const SIDEBAR_MENU_SCHEMA = [
     type: "group",
     label: "Documentos",
     icon: "ph-files",
-    open: true,
     items: [
       { view: "pricing", label: "Pricing", icon: "ph-currency-dollar" }
     ]
@@ -40,7 +40,6 @@ const SIDEBAR_MENU_SCHEMA = [
     type: "group",
     label: "Financiero",
     icon: "ph-bank",
-    open: true,
     items: [
       { view: "investment", label: "Inversión", icon: "ph-trend-up" },
       { view: "gmf-calculator", label: "Calculadora GMF", icon: "ph-calculator" }
@@ -160,7 +159,7 @@ class Sidebar {
 
         const group = toggle.closest(".sidebar-nav-group");
         if (group) {
-          group.classList.toggle("open");
+          this.openGroup(group.classList.contains("open") ? null : group);
         }
       });
     });
@@ -173,20 +172,42 @@ class Sidebar {
       link.addEventListener("click", (e) => {
         e.preventDefault();
 
-        // Desactivar todos los ítems navegables
-        this.navLinks.forEach(l => l.classList.remove("active"));
-        link.classList.add("active");
-
-        // Si pertenece a un submenú, asegurar que el padre esté abierto
-        const group = link.closest(".sidebar-nav-group");
-        if (group) {
-          group.classList.add("open");
-        }
-
+        // App.navigateTo sincroniza el ítem activo (setActive); sin callback se marca aquí
         if (this.onViewChange) {
           this.onViewChange(viewTarget);
+        } else {
+          this.setActive(viewTarget);
         }
       });
+    });
+  }
+
+  /**
+   * Marca como activo el ítem de la vista indicada. Su grupo queda abierto y resaltado; los demás se cierran.
+   */
+  setActive(viewName) {
+    if (!this.navLinks) return;
+    let activeGroup = null;
+
+    this.navLinks.forEach(link => {
+      const isActive = link.getAttribute("data-view") === viewName;
+      link.classList.toggle("active", isActive);
+      if (isActive) activeGroup = link.closest(".sidebar-nav-group");
+    });
+
+    this.sidebarEl.querySelectorAll(".sidebar-nav-group").forEach(group => {
+      group.classList.toggle("has-active", group === activeGroup);
+    });
+
+    this.openGroup(activeGroup);
+  }
+
+  /**
+   * Acordeón: abre el grupo indicado y cierra los demás (null cierra todos)
+   */
+  openGroup(groupEl) {
+    this.sidebarEl.querySelectorAll(".sidebar-nav-group").forEach(group => {
+      group.classList.toggle("open", group === groupEl);
     });
   }
 

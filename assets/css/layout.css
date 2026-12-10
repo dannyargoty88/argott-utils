@@ -193,6 +193,11 @@ button.sidebar-nav-item:hover,
   display: flex;
 }
 
+/* Grupo cerrado que contiene la vista activa: se resalta para que se sepa dónde está */
+.sidebar-nav-group.has-active > .sidebar-nav-dropdown-toggle {
+  color: var(--accent-primary);
+}
+
 .sidebar-submenu-item {
   font-size: 0.82rem;
   padding: 0.55rem 0.75rem;

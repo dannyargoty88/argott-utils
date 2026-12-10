@@ -40,15 +40,6 @@ function renderSettingsView(container) {
     btnBack.addEventListener("click", () => {
       if (window.argottApp) {
         window.argottApp.navigateTo("dashboard");
-
-        // Sincronizar active en el sidebar
-        const sidebarItems = document.querySelectorAll(".sidebar-nav-item");
-        sidebarItems.forEach(item => {
-          if (item.getAttribute("data-view") === "dashboard") {
-            sidebarItems.forEach(i => i.classList.remove("active"));
-            item.classList.add("active");
-          }
-        });
       }
     });
   }
