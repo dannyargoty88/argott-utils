@@ -113,6 +113,10 @@ class App {
       renderViewIconsView(this.mainContent);
     } else if (viewName === "pricing") {
       renderPricingView(this.mainContent);
+    } else if (viewName === "investment") {
+      renderInvestmentView(this.mainContent);
+    } else if (viewName === "gmf-calculator") {
+      renderGmfCalculatorView(this.mainContent);
     } else if (viewName === "settings") {
       renderSettingsView(this.mainContent);
     }

@@ -21,6 +21,8 @@ const PROPOSAL_SMMLV_DEFAULT = { year: 2026, value: 1750905 };
 const PROPOSAL_SMMLV = { ...PROPOSAL_SMMLV_DEFAULT };
 const PROPOSAL_IMPLEMENTATION_PCT = 50;
 const PROPOSAL_EXTRA_USER_PCT = 1;
+const PROPOSAL_EXTRA_HOUR_PCT = 5;
+const PROPOSAL_HOURS_PACK = { hours: 10, pct: 45 };
 
 /**
  * Valor en COP de un % del SMMLV, redondeado a la centena más cercana.
@@ -78,6 +80,7 @@ const ARGOTT_PROPOSAL_DATA = {
       pct: 10,
       fromPrice: false,
       includedUsers: 5,
+      supportHours: 8,
       training: "Videos y guías de uso",
       description: "Para empresas que inician su operación digital con un equipo pequeño",
       features: [
@@ -104,6 +107,7 @@ const ARGOTT_PROPOSAL_DATA = {
       pct: 20,
       fromPrice: false,
       includedUsers: 15,
+      supportHours: 16,
       training: "2 sesiones virtuales en vivo",
       description: "Para equipos en crecimiento con alto volumen de comunicación con sus clientes",
       features: [
@@ -132,6 +136,7 @@ const ARGOTT_PROPOSAL_DATA = {
       pct: 40,
       fromPrice: true,
       includedUsers: null,
+      supportHours: 32,
       training: "Onboarding dedicado",
       description: "Para organizaciones que requieren infraestructura dedicada y soporte prioritario",
       features: [
@@ -160,7 +165,7 @@ const ARGOTT_PROPOSAL_DATA = {
     { icon: "ph-user-plus", name: "Usuario adicional", pct: PROPOSAL_EXTRA_USER_PCT, unit: "por usuario / mes" },
     { icon: "ph-envelope-simple", name: "Correos adicionales", pct: 0.3, unit: "por cada 1.000 (Profesional y Enterprise)" },
     { icon: "ph-hard-drives", name: "Almacenamiento", pct: 1, unit: "por cada 10 GB / mes" },
-    { icon: "ph-headset", name: "Hora adicional", pct: 5, unit: "soporte o desarrollo" },
+    { icon: "ph-headset", name: "Hora adicional", pct: PROPOSAL_EXTRA_HOUR_PCT, unit: "soporte o desarrollo" },
   ],
 
   // Comparativa: true = incluido, false = no incluido, string = valor
@@ -173,7 +178,7 @@ const ARGOTT_PROPOSAL_DATA = {
         ["Almacenamiento", "5 GB", "50 GB", "100 GB"],
         ["Correos vía API / mes", "3.000", "50.000", "Desde 50.000"],
         ["Límite diario de correos", "100 por día", "Sin límite", "Sin límite"],
-        ["Copias de seguridad", "Semanales", "Diarias", "Diarias + réplica"],
+        ["Copias de seguridad", "Desde la app", "Diarias (servidor)", "Diarias + réplica"],
         ["Historial de logs", "7 días", "30 días", "90 días"],
         ["Ambiente de pruebas", false, true, true]
       ]
@@ -186,7 +191,7 @@ const ARGOTT_PROPOSAL_DATA = {
         ["Operación (módulos pactados)", true, true, true],
         ["Dashboards", "Inicio", "Indicadores", "Personalizados"],
         ["Reportes PDF y Excel", true, true, true],
-        ["Reportes Word y programados", true, true, true],
+        ["Reportes Word y programados", false, true, true],
         ["API REST para integraciones", false, "Limitada", "Completa"]
       ]
     },
@@ -194,7 +199,7 @@ const ARGOTT_PROPOSAL_DATA = {
       section: "Seguridad y acceso",
       rows: [
         ["Base de datos aislada por cliente", true, true, true],
-        ["Dominio propio (app y correos)", true, true, true],
+        ["Dominio propio en la app", true, true, true],
         ["Roles y permisos", "Predefinidos", "Personalizables", "Avanzado"],
         ["Autenticación (OTP)", true, true, true],
       ]
@@ -202,9 +207,9 @@ const ARGOTT_PROPOSAL_DATA = {
     {
       section: "Soporte y servicio",
       rows: [
-        ["Canales", "Correo", "Correo y WhatsApp", "Correo, WhatsApp, teléfono"],
+        ["Canales", "Correo y WhatsApp", "Correo y WhatsApp", "Correo, WhatsApp, teléfono"],
         ["Primera respuesta", "48h hábiles", "24h hábiles", "4h (críticos 1h)"],
-        ["Horas de soporte y desarrollo / mes", "8 horas", "16 horas", "32 horas"],
+        // "Horas de soporte y desarrollo / mes" se genera desde plan.supportHours (buildComparisonPage)
         ["Disponibilidad objetivo", "99.5%", "99.9%", "99.95%"],
         ["Capacitación", "Videos y guías", "Sesiones en vivo", "Onboarding dedicado"],
       ]
@@ -216,7 +221,7 @@ const ARGOTT_PROPOSAL_DATA = {
     // contact: dato del formulario que se muestra en el canal ("email" o "phone")
     channels: [
       { icon: "ph-envelope-simple", title: "Correo electrónico", contact: "email", text: "Todos los planes. Cada solicitud genera un ticket con seguimiento." },
-      { icon: "ph-whatsapp-logo", title: "WhatsApp", contact: "phone", text: "Planes Profesional y Enterprise, por chat directo." },
+      { icon: "ph-whatsapp-logo", title: "WhatsApp", contact: "phone", text: "Todos los planes, por chat directo." },
       { icon: "ph-phone", title: "Línea telefónica", contact: "phone", text: "Plan Enterprise, con gestor de cuenta asignado y escalamiento directo." }
     ],
     schedule: "Horario de atención: lunes a viernes de 8:00 a.m. a 6:00 p.m. (hora Colombia). Plan Enterprise: incidentes críticos 24/7.",
@@ -255,7 +260,7 @@ const ARGOTT_PROPOSAL_DATA = {
     { icon: "ph-squares-four", name: "Nuevos módulos de operación", text: "Diseño y desarrollo de módulos adicionales a los pactados en la implementación.", price: "Por cotizar" },
     { icon: "ph-receipt", name: "Facturación electrónica", text: "Emisión de facturas electrónicas integrada con el ente tributario.", price: "Por cotizar" },
     { icon: "ph-device-mobile", name: "Aplicación móvil", text: "App iOS y Android para consultas y operaciones en campo.", price: "Por cotizar" },
-    { icon: "ph-plugs-connected", name: "Integraciones a medida", text: "Conexión con ERP, CRM, pasarelas de pago u otros sistemas.", pct: 5, unit: "/ hora" },
+    { icon: "ph-plugs-connected", name: "Integraciones a medida", text: "Conexión con ERP, CRM, pasarelas de pago u otros sistemas.", pct: PROPOSAL_EXTRA_HOUR_PCT, unit: "/ hora" },
     { icon: "ph-graduation-cap", name: "Capacitación adicional", text: "Sesiones para nuevos equipos o funcionalidades.", pct: 3, unit: "/ sesión" }
   ],
 
@@ -642,9 +647,14 @@ function buildComparisonPage(ctx) {
     return escapeHTML(value);
   };
 
+  // Filas derivadas de los datos de cada plan, para no duplicar valores escritos a mano
+  const derivedRows = {
+    "Soporte y servicio": [["Horas de soporte y desarrollo / mes", ...plans.map(p => `${p.supportHours} horas`)]]
+  };
+
   const sections = ctx.data.comparison.map(group => `
     <tr class="cmp-section"><td colspan="${plans.length + 1}">${escapeHTML(group.section)}</td></tr>
-    ${group.rows.map(([label, ...values]) => `
+    ${[...group.rows, ...(derivedRows[group.section] || [])].map(([label, ...values]) => `
       <tr>
         <td class="cmp-label">${escapeHTML(label)}</td>
         ${values.map((v, i) => `<td class="${plans[i].featured ? "cmp-featured" : ""}">${renderCell(v)}</td>`).join("")}
@@ -691,6 +701,11 @@ function buildSupportPage(ctx) {
     </tr>
   `).join("");
 
+  const hoursList = plans.map(p => `<strong>${escapeHTML(p.name)} ${p.supportHours} horas</strong>`);
+  const hoursSummary = hoursList.length > 1
+    ? `${hoursList.slice(0, -1).join(", ")} y ${hoursList[hoursList.length - 1]}`
+    : hoursList.join("");
+
   return `
     ${buildSectionHeading("04 · Soporte", "Soporte y niveles de servicio (SLA)", s.lead)}
     <div class="proposal-tiles cols-3">${channels}</div>
@@ -710,7 +725,7 @@ function buildSupportPage(ctx) {
     <h3 class="proposal-h3">Horas de soporte y desarrollo</h3>
     <div class="proposal-callout" style="margin-top: 0;">
       <i class="ph ph-clock-countdown"></i>
-      <p>Cada plan incluye una bolsa mensual de horas: <strong>Básico 8 horas</strong>, <strong>Profesional 16 horas</strong> y <strong>Enterprise 32 horas</strong>. Cubren soporte funcional, ajustes menores, nuevos reportes y cambios de configuración. Las horas no son acumulables de un mes a otro. Las horas adicionales se cobran a ${formatCurrency(smmlvPct(5))} por hora (5% del SMMLV) o con el paquete de 10 horas a ${formatCurrency(smmlvPct(45))} (45% del SMMLV). Los módulos nuevos se cotizan por separado.</p>
+      <p>Cada plan incluye una bolsa mensual de horas: ${hoursSummary}. Cubren soporte funcional, ajustes menores, nuevos reportes y cambios de configuración. Las horas no son acumulables de un mes a otro. Las horas adicionales se cobran a ${formatCurrency(smmlvPct(PROPOSAL_EXTRA_HOUR_PCT))} por hora (${PROPOSAL_EXTRA_HOUR_PCT}% del SMMLV) o con el paquete de ${PROPOSAL_HOURS_PACK.hours} horas a ${formatCurrency(smmlvPct(PROPOSAL_HOURS_PACK.pct))} (${PROPOSAL_HOURS_PACK.pct}% del SMMLV). Los módulos nuevos se cotizan por separado.</p>
     </div>
   `;
 }

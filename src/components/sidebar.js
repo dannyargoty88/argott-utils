@@ -37,6 +37,16 @@ const SIDEBAR_MENU_SCHEMA = [
     ]
   },
   {
+    type: "group",
+    label: "Financiero",
+    icon: "ph-bank",
+    open: true,
+    items: [
+      { view: "investment", label: "Inversión", icon: "ph-trend-up" },
+      { view: "gmf-calculator", label: "Calculadora GMF", icon: "ph-calculator" }
+    ]
+  },
+  {
     type: "link",
     view: "settings",
     label: "Configuración",
