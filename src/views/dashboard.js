@@ -65,7 +65,7 @@ function renderDashboardView(container) {
       </header>
       <div class="home-tools-grid">
         ${group.tools.map(tool => `
-          <button type="button" class="home-tool tone-${tool.tone}" data-view="${tool.view}"
+          <a href="#/${tool.view}" class="home-tool tone-${tool.tone}" data-view="${tool.view}"
             data-search="${escapeHTML(normalizeHomeSearch(`${tool.label} ${tool.desc} ${tool.group}`))}">
             <span class="home-tool-icon"><i class="ph ${tool.icon}"></i></span>
             <span class="home-tool-info">
@@ -73,7 +73,7 @@ function renderDashboardView(container) {
               ${tool.desc ? `<span class="home-tool-desc">${escapeHTML(tool.desc)}</span>` : ""}
             </span>
             <i class="ph ph-arrow-right home-tool-arrow"></i>
-          </button>
+          </a>
         `).join("")}
       </div>
     </section>
@@ -150,10 +150,7 @@ function setupHomeEvents(container) {
   updateClock();
   dashboardClockInterval = setInterval(updateClock, 1000);
 
-  // Navegación desde las tarjetas
-  container.querySelectorAll(".home-tool").forEach(card => {
-    card.addEventListener("click", () => openHomeTool(card.getAttribute("data-view")));
-  });
+  // Las tarjetas son enlaces #/vista: el router (hashchange) se encarga de la navegación
 
   // Buscador
   const searchInput = container.querySelector("#home-search-input");

@@ -1688,6 +1688,7 @@ mark.diff-word-add {
   width: 100%;
   padding: 0.85rem 1rem;
   text-align: left;
+  text-decoration: none;
   font-family: inherit;
   color: inherit;
   background: var(--bg-card);

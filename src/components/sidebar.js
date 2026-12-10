@@ -53,6 +53,20 @@ const SIDEBAR_MENU_SCHEMA = [
   }
 ];
 
+/**
+ * Nombre visible de una vista según el menú (para el título de la pestaña)
+ */
+function getViewLabel(viewName) {
+  for (const node of SIDEBAR_MENU_SCHEMA) {
+    if (node.type === "link" && node.view === viewName) return node.label;
+    if (node.type === "group") {
+      const item = node.items.find(i => i.view === viewName);
+      if (item) return item.label;
+    }
+  }
+  return viewName;
+}
+
 class Sidebar {
   constructor(onViewChange) {
     this.sidebarEl = document.getElementById("app-sidebar");
@@ -74,7 +88,7 @@ class Sidebar {
       if (node.type === "link") {
         const activeClass = node.active ? " active" : "";
         return `
-          <a href="#" class="sidebar-nav-item${activeClass}" data-view="${node.view}" title="${node.label}">
+          <a href="#/${node.view}" class="sidebar-nav-item${activeClass}" data-view="${node.view}" title="${node.label}">
             <i class="ph ${node.icon}"></i>
             <span class="nav-text">${node.label}</span>
           </a>
@@ -82,7 +96,7 @@ class Sidebar {
       } else if (node.type === "group") {
         const openClass = node.open ? " open" : "";
         const subitemsHtml = node.items.map(item => `
-          <a href="#" class="sidebar-nav-item sidebar-submenu-item" data-view="${item.view}" title="${item.label}">
+          <a href="#/${item.view}" class="sidebar-nav-item sidebar-submenu-item" data-view="${item.view}" title="${item.label}">
             <i class="ph ${item.icon}"></i>
             <span class="nav-text">${item.label}</span>
           </a>
@@ -170,6 +184,8 @@ class Sidebar {
       if (!viewTarget) return;
 
       link.addEventListener("click", (e) => {
+        // Ctrl / Cmd / Shift + clic: el navegador abre el enlace (#/vista) en otra pestaña o ventana
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();
 
         // App.navigateTo sincroniza el ítem activo (setActive); sin callback se marca aquí

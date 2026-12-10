@@ -1,12 +1,38 @@
 /**
  * Main Application Orchestrator - Argott SPA
+ * Enrutamiento por hash (#/vista): la vista se conserva al recargar, funcionan atrás/adelante del navegador
+ * y cada herramienta tiene su propio enlace.
  */
+
+/**
+ * Registro de rutas: id de la vista (el mismo `view` del menú) -> función que la renderiza.
+ * Para agregar una herramienta: una línea aquí y su entrada en SIDEBAR_MENU_SCHEMA (sidebar.js).
+ */
+const APP_ROUTES = {
+  "dashboard": renderDashboardView,
+  "git-diff": renderGitDiffView,
+  "json-tools": renderJsonToolsView,
+  "jwt-decoder": renderJwtDecoderView,
+  "base64-tool": renderBase64ToolView,
+  "sql-formatter": renderSqlFormatterView,
+  "http-client": renderHttpClientView,
+  "code-converter": renderCodeConverterView,
+  "code-helper": renderCodeHelperView,
+  "view-icons": renderViewIconsView,
+  "pricing": renderPricingView,
+  "investment": renderInvestmentView,
+  "gmf-calculator": renderGmfCalculatorView,
+  "settings": renderSettingsView
+};
+
+const DEFAULT_ROUTE = "dashboard";
 
 class App {
   constructor() {
     this.loginScreenContainer = document.getElementById("login-screen");
     this.dashboardScreen = document.getElementById("dashboard-screen");
     this.mainContent = document.getElementById("main-content-view");
+    this.appMain = document.querySelector(".app-main");
     this.sidebar = null;
     this.navbar = null;
     this.loginComponent = null;
@@ -32,6 +58,9 @@ class App {
 
     // Actualizar nombre dinámico de la empresa
     this.initBrandName();
+
+    // Atrás / adelante del navegador, enlaces #/vista y cambios manuales de la URL
+    window.addEventListener("hashchange", () => this.handleRoute());
 
     // Verificar sesión al inicio
     this.checkAuth();
@@ -80,49 +109,64 @@ class App {
         this.sidebar = new Sidebar((viewName) => this.navigateTo(viewName));
       }
 
-      // Cargar vista por defecto (Dashboard)
-      this.navigateTo("dashboard");
+      // Cargar la vista de la URL (o la de inicio si no hay ninguna)
+      this.handleRoute();
     } else {
       if (this.dashboardScreen) this.dashboardScreen.classList.remove("active");
       if (this.loginScreenContainer) this.loginScreenContainer.classList.add("active");
+      document.title = typeof APP_NAME !== "undefined" ? APP_NAME : "Argott Utils";
     }
   }
 
+  /**
+   * Navega a una vista cambiando la URL; el evento hashchange la renderiza.
+   * Si ya es la vista actual, la vuelve a renderizar (reinicia su estado, como al hacer clic en el menú).
+   */
   navigateTo(viewName) {
+    const view = APP_ROUTES[viewName] ? viewName : DEFAULT_ROUTE;
+    if (this.getRouteFromHash() === view) {
+      this.renderView(view);
+    } else {
+      window.location.hash = `#/${view}`;
+    }
+  }
+
+  /** Vista indicada en la URL (#/vista), sin parámetros */
+  getRouteFromHash() {
+    const raw = window.location.hash.replace(/^#\/?/, "").split(/[?/]/)[0];
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return "";
+    }
+  }
+
+  /**
+   * Renderiza la vista de la URL. Sin sesión no hace nada (la ruta se conserva para después del login).
+   * Una ruta vacía o desconocida se reemplaza por la de inicio sin dejar entrada en el historial.
+   */
+  handleRoute() {
+    if (localStorage.getItem(STORAGE_KEY_AUTH) !== "true") return;
+
+    const view = this.getRouteFromHash();
+    if (!APP_ROUTES[view]) {
+      // location.replace dispara hashchange, que vuelve a entrar aquí con una ruta válida
+      window.location.replace(`#/${DEFAULT_ROUTE}`);
+      return;
+    }
+    this.renderView(view);
+  }
+
+  renderView(viewName) {
     if (!this.mainContent) return;
 
     // Mantener sincronizado el ítem activo del sidebar sin importar desde dónde se navegue
     if (this.sidebar) this.sidebar.setActive(viewName);
 
-    if (viewName === "dashboard") {
-      renderDashboardView(this.mainContent);
-    } else if (viewName === "git-diff") {
-      renderGitDiffView(this.mainContent);
-    } else if (viewName === "json-tools") {
-      renderJsonToolsView(this.mainContent);
-    } else if (viewName === "jwt-decoder") {
-      renderJwtDecoderView(this.mainContent);
-    } else if (viewName === "base64-tool") {
-      renderBase64ToolView(this.mainContent);
-    } else if (viewName === "sql-formatter") {
-      renderSqlFormatterView(this.mainContent);
-    } else if (viewName === "http-client") {
-      renderHttpClientView(this.mainContent);
-    } else if (viewName === "code-converter") {
-      renderCodeConverterView(this.mainContent);
-    } else if (viewName === "code-helper") {
-      renderCodeHelperView(this.mainContent);
-    } else if (viewName === "view-icons") {
-      renderViewIconsView(this.mainContent);
-    } else if (viewName === "pricing") {
-      renderPricingView(this.mainContent);
-    } else if (viewName === "investment") {
-      renderInvestmentView(this.mainContent);
-    } else if (viewName === "gmf-calculator") {
-      renderGmfCalculatorView(this.mainContent);
-    } else if (viewName === "settings") {
-      renderSettingsView(this.mainContent);
-    }
+    APP_ROUTES[viewName](this.mainContent);
+
+    document.title = `${getViewLabel(viewName)} · ${typeof APP_NAME !== "undefined" ? APP_NAME : "Argott Utils"}`;
+    if (this.appMain) this.appMain.scrollTop = 0;
   }
 
   logout() {
